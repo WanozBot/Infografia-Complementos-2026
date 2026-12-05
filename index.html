@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ruta de Resolución de Conflictos en 4 Pasos · Recurso Gamificado (UNIR)</title>
+
+  <!-- Google Fonts: Fredoka (redondeada y amigable) y Nunito (legible) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       DISEÑO "STICKER / BENTO": bordes gruesos, sombras planas, colores vivos
+       (Variables editables: se mantienen los nombres originales)
+       ========================================================================== */
+    :root {
+      color-scheme: light;
+      --ink: #1B1B3A;
+      --on: #1B1B3A;
+      --bg-page: #FFF3D1;
+      --surface: #FFFFFF;
+      --border-neutral: #1B1B3A;
+      --border-neutral-dark: #1B1B3A;
+      --ink-main: #1B1B3A;
+      --ink-muted: #4B4A6B;
+      --ink-light: #767494;
+
+      /* Equivalencias: --green = turquesa · --blue = violeta · --purple = rosa */
+      --green: #2FD0BD;  --green-dark: #0B7F72;  --green-soft: #D8F7F2;
+      --blue: #6C4CF1;   --blue-dark: #4B2FC4;   --blue-soft: #E7E1FF;
+      --yellow: #FFD23F; --yellow-dark: #B38600; --yellow-soft: #FFF3C4;
+      --orange: #FF8A4C; --orange-dark: #B84A0C; --orange-soft: #FFE6D6;
+      --purple: #FF6FAE; --purple-dark: #B8236B; --purple-soft: #FFDDEC;
+      --red: #FF4B4B;    --red-dark: #EA2B2B;    --red-soft: #FFE5E5;
+
+      --font-display: 'Fredoka', system-ui, -apple-system, sans-serif;
+      --font-body: 'Nunito', system-ui, -apple-system, sans-serif;
+      --radius-xl: 24px;
+      --radius-lg: 20px;
+      --radius-md: 16px;
+      --shadow: 6px 6px 0 var(--ink);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg-page);
+      background-image: radial-gradient(rgba(27, 27, 58, 0.55) 1.2px, transparent 1.2px);
+      background-size: 26px 26px;
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-weight: 700;
+      line-height: 1.5;
+      padding-bottom: 72px;
+      overflow-x: hidden;
+    }
+
+    button:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
+      outline: 4px solid var(--orange);
+      outline-offset: 3px;
+    }
+
+    /* ---------- BOTONES 3D ---------- */
+    .duo-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      font-family: var(--font-display); font-weight: 700; font-size: 0.95rem;
+      min-height: 44px; padding: 8px 18px;
+      border-radius: 14px; border: 3px solid var(--ink);
+      box-shadow: 0 5px 0 var(--ink);
+      background: var(--surface); color: var(--ink);
+      cursor: pointer; user-select: none;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .duo-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 0 var(--ink); }
+    .duo-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+    .duo-btn-green  { background: var(--green);  color: var(--on); }
+    .duo-btn-blue   { background: var(--blue);   color: #FFFFFF; }
+    .duo-btn-yellow { background: var(--yellow); color: var(--on); }
+    .duo-btn-orange { background: var(--orange); color: var(--on); }
+    .duo-btn-purple { background: var(--purple); color: var(--on); }
+    .duo-btn.active { background: var(--orange); color: var(--on); }
+
+
+    .infographic {
+      max-width: 920px; margin: 28px auto 0; padding: 0 18px;
+      display: flex; flex-direction: column; gap: 30px;
+    }
+
+    /* ---------- HUD ---------- */
+    .hud-bar {
+      background: var(--surface);
+      border: 3px solid var(--ink); border-radius: var(--radius-xl); box-shadow: var(--shadow);
+      padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px;
+    }
+    .hud-progress-wrap { flex: 1 1 280px; display: flex; flex-direction: column; gap: 6px; }
+    .hud-progress-label { display: flex; justify-content: space-between; font-family: var(--font-display); font-size: 0.92rem; color: var(--ink); }
+    .hud-progress-track { width: 100%; height: 24px; background: var(--surface); border: 3px solid var(--ink); border-radius: 999px; overflow: hidden; }
+    .hud-progress-fill { height: 100%; width: 0%; background: var(--green); border-right: 3px solid var(--ink); border-radius: 999px; transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .hud-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .hud-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px;
+      border-radius: 999px; border: 3px solid var(--ink);
+      font-family: var(--font-display); font-size: 0.95rem; font-weight: 700; color: var(--on);
+    }
+    .hud-pill-xp { background: var(--yellow); transform: rotate(-1.5deg); }
+    .hud-pill-streak { background: var(--orange); transform: rotate(1deg); }
+    .hud-pill-gems { background: var(--green); transform: rotate(-1deg); }
+
+    /* ---------- CABECERA + MASCOTA ---------- */
+    .hero-card {
+      background: var(--blue); color: #FFFFFF;
+      border: 4px solid var(--ink); border-radius: 30px; box-shadow: 8px 8px 0 var(--ink);
+      padding: 30px; display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 24px; align-items: center;
+    }
+    .hero-pill-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--yellow); color: var(--on);
+      font-family: var(--font-display); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+      padding: 4px 14px; border-radius: 999px; border: 3px solid var(--ink); margin-bottom: 12px;
+    }
+    .hero-card h1 {
+      font-family: var(--font-display); font-size: clamp(2rem, 4.3vw, 2.95rem); font-weight: 700;
+      line-height: 1.05; color: #FFFFFF; margin-bottom: 10px;
+    }
+    .hero-subtitle { font-size: 1.1rem; color: #FFFFFF; font-weight: 700; margin-bottom: 16px; }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mini-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
+      font-family: var(--font-display); font-size: 0.86rem; font-weight: 600;
+      border: 3px solid var(--ink); background: var(--surface); color: var(--on);
+    }
+    .hero-badges .mini-chip:nth-child(odd) { transform: rotate(-1.5deg); }
+    .hero-badges .mini-chip:nth-child(even) { transform: rotate(1.2deg); }
+
+    .mascot-zone { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .speech-bubble {
+      background: var(--yellow); color: var(--on);
+      border: 3px solid var(--ink); border-radius: 18px; padding: 10px 15px;
+      font-family: var(--font-display); font-size: 0.95rem; font-weight: 600; text-align: center;
+      position: relative; max-width: 260px;
+    }
+    .speech-bubble::after {
+      content: ""; position: absolute; bottom: -11px; left: 50%;
+      transform: translateX(-50%) rotate(45deg); width: 16px; height: 16px;
+      background: var(--yellow); border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink);
+    }
+    .mascot-btn { background: transparent; border: none; cursor: pointer; padding: 4px; border-radius: 50%; transition: transform 0.15s ease; }
+    .mascot-btn:hover { transform: scale(1.06) rotate(-3deg); }
+    .mascot-btn.jump { animation: owlJump 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes owlJump {
+      0% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-20px) scale(1.1) rotate(-4deg); }
+      65% { transform: translateY(-6px) scale(1.04) rotate(4deg); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    /* ---------- TARJETAS (BLOQUES) ---------- */
+    .duo-card {
+      background: var(--surface); border: 3px solid var(--ink); border-radius: var(--radius-xl);
+      box-shadow: var(--shadow); padding: 24px 26px;
+    }
+    .duo-card-blue   { background: var(--blue-soft); }
+    .duo-card-green  { background: var(--green-soft); }
+    .duo-card-orange { background: var(--orange-soft); }
+    .duo-card-purple { background: var(--purple-soft); }
+
+    .card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .card-icon {
+      width: 48px; height: 48px; border-radius: 50%; border: 3px solid var(--ink);
+      display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0;
+    }
+    .card-kicker { font-family: var(--font-display); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; display: block; }
+    .card-title { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; line-height: 1.12; }
+
+    .mission-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .mission-box { background: var(--surface); border: 3px solid var(--ink); border-radius: var(--radius-md); padding: 14px 16px; }
+    .mission-box:nth-child(1) { transform: rotate(-1deg); }
+    .mission-box:nth-child(2) { transform: rotate(0.8deg); }
+    .mission-box:nth-child(3) { transform: rotate(-0.6deg); }
+    .mission-box strong {
+      display: flex; align-items: center; gap: 6px; font-family: var(--font-display);
+      font-size: 0.88rem; text-transform: uppercase; color: var(--blue-dark); margin-bottom: 4px;
+    }
+    .mission-box p { font-size: 0.94rem; color: var(--ink); }
+
+    .blocks-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 26px; }
+    .blocks-stack { display: flex; flex-direction: column; gap: 26px; }
+    .duo-list { list-style: none; display: flex; flex-direction: column; gap: 11px; }
+    .duo-list li { display: flex; align-items: flex-start; gap: 10px; font-size: 0.95rem; }
+    .list-dot {
+      width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--ink);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-size: 0.85rem; font-weight: 700; flex-shrink: 0; margin-top: 0;
+      background: var(--surface) !important; color: var(--ink) !important;
+    }
+    .dua-badge {
+      margin-top: 16px; display: inline-flex; align-items: center; gap: 8px;
+      background: var(--yellow); color: var(--on); border: 3px solid var(--ink); border-radius: 999px;
+      padding: 6px 16px; font-family: var(--font-display); font-size: 0.92rem; font-weight: 700; transform: rotate(-1deg);
+    }
+    button.dua-badge { cursor: pointer; font-weight: 700; box-shadow: 0 4px 0 var(--ink); transition: transform 0.08s ease, box-shadow 0.08s ease; }
+    button.dua-badge:hover { transform: rotate(-1deg) translateY(-1px); }
+    button.dua-badge:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+    button.dua-badge:focus-visible { outline: 4px solid var(--orange); outline-offset: 3px; }
+    .dua-window {
+      position: fixed; right: 18px; bottom: 18px; z-index: 1800;
+      width: min(300px, calc(100vw - 36px));
+      background: var(--surface); border: 3px solid var(--ink); border-radius: 20px;
+      box-shadow: 6px 6px 0 var(--ink); overflow: hidden;
+      display: none; flex-direction: column;
+    }
+    .dua-window.open { display: flex; animation: duaIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes duaIn { from { transform: translateY(20px) scale(0.95); opacity: 0; } to { transform: none; opacity: 1; } }
+    .dua-window-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--purple); color: var(--on); border-bottom: 3px solid var(--ink); padding: 8px 10px 8px 14px;
+      font-family: var(--font-display); font-size: 0.92rem; font-weight: 700;
+    }
+    .dua-window-head button {
+      font-family: var(--font-display); font-weight: 700; font-size: 1rem; line-height: 1;
+      width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--ink); background: var(--surface);
+      color: var(--ink); cursor: pointer;
+    }
+    .dua-window-head button:focus-visible { outline: 4px solid var(--orange); outline-offset: 2px; }
+    .dua-window iframe { width: 100%; height: 480px; border: 0; display: block; background: #FFFFFF; }
+    .dua-window-foot { padding: 6px 12px; font-size: 0.8rem; text-align: center; border-top: 3px solid var(--ink); background: var(--yellow-soft); }
+    .dua-window-foot a { color: var(--blue-dark); }
+    @media (max-height: 640px) { .dua-window iframe { height: 340px; } }
+    @media print { .dua-window { display: none !important; } }
+    .mini-badges-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .stat-badge {
+      background: var(--surface); border: 3px solid var(--ink); color: var(--on);
+      border-radius: 999px; padding: 3px 12px; font-family: var(--font-display); font-size: 0.85rem; font-weight: 700;
+    }
+
+    /* ---------- LA RUTA ---------- */
+    .route-container {
+      background: var(--surface); border: 4px solid var(--ink); border-radius: 30px;
+      box-shadow: 8px 8px 0 var(--ink); padding: 28px 26px 34px;
+    }
+    .route-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+      padding-bottom: 18px; margin-bottom: 24px; border-bottom: 3px dashed var(--ink);
+    }
+    .route-header h2 { font-family: var(--font-display); font-size: clamp(1.5rem, 3vw, 1.95rem); font-weight: 700; }
+    .route-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .path-wrapper { display: flex; flex-direction: column; align-items: center; gap: 0; }
+    .level-row { width: 100%; display: flex; align-items: flex-start; gap: 18px; }
+    .level-row.zig-right { flex-direction: row-reverse; }
+    .level-node-col { display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0; padding-top: 8px; }
+    .level-node {
+      width: 74px; height: 74px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-size: 1.9rem; font-weight: 700; color: var(--on);
+      border: 4px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+      transition: transform 0.2s ease;
+    }
+    .level-node.done { transform: scale(1.1) rotate(-6deg); background: var(--yellow) !important; color: var(--on) !important; }
+    .level-node .node-check { display: none; font-size: 2rem; }
+    .level-node.done .node-num { display: none; }
+    .level-node.done .node-check { display: inline; }
+    .level-node-tag {
+      font-family: var(--font-display); font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--ink);
+    }
+    .level-card {
+      flex: 1; border-radius: 22px; border: 3px solid var(--ink); box-shadow: var(--shadow);
+      background: var(--surface); overflow: hidden;
+    }
+    .level-card-head {
+      background: var(--step-color); color: var(--step-ink, var(--on));
+      border-bottom: 3px solid var(--ink); padding: 15px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .level-card-head h3 { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; line-height: 1.12; }
+    .level-card-head p { font-size: 0.95rem; font-weight: 700; margin-top: 2px; }
+    .level-xp-pill {
+      background: var(--surface); color: var(--on); border: 3px solid var(--ink);
+      padding: 2px 12px; border-radius: 999px; font-family: var(--font-display);
+      font-size: 0.85rem; font-weight: 700; white-space: nowrap; transform: rotate(2deg);
+    }
+    .level-card-body { padding: 18px 20px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-group label {
+      font-family: var(--font-display); font-size: 0.85rem; font-weight: 700; color: var(--step-dark);
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .duo-textarea {
+      width: 100%; min-height: 82px; padding: 11px 13px; border-radius: 14px;
+      border: 3px solid var(--ink); background: #FFFFFF;
+      font-family: var(--font-body); font-size: 0.95rem; font-weight: 700; color: var(--ink);
+      line-height: 1.45; resize: none; overflow: hidden; outline: none;
+      transition: box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .duo-textarea:focus { box-shadow: 0 0 0 4px var(--step-color); background: var(--yellow-soft); }
+    .duo-textarea::placeholder { color: var(--ink-light); font-weight: 600; }
+    .winding-connector { width: 100%; height: 52px; display: flex; align-items: center; justify-content: center; }
+
+    /* ---------- ROLES ---------- */
+    .roles-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .role-card {
+      background: var(--surface); border: 3px solid var(--ink); border-radius: 20px;
+      box-shadow: 4px 4px 0 var(--ink); padding: 16px 14px; text-align: center; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+    }
+    .role-card:nth-child(odd) { transform: rotate(-1deg); }
+    .role-card:nth-child(even) { transform: rotate(1deg); }
+    .role-card:hover { transform: translateY(-3px) rotate(0); box-shadow: 4px 7px 0 var(--ink); }
+    .role-card:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+    .role-card.selected { background: var(--yellow); }
+    .role-card.selected::after {
+      content: "★ Elegido"; font-family: var(--font-display); font-size: 0.78rem; font-weight: 700;
+      background: var(--ink); color: #FFFFFF; border-radius: 999px; padding: 1px 10px;
+    }
+    .role-avatar {
+      width: 56px; height: 56px; border-radius: 50%; border: 3px solid var(--ink);
+      display: flex; align-items: center; justify-content: center; font-size: 1.75rem;
+    }
+    .role-card h4 { font-family: var(--font-display); font-size: 1rem; font-weight: 700; }
+    .role-card p { font-size: 0.84rem; color: var(--ink-muted); line-height: 1.35; }
+
+    /* ---------- CRONÓMETRO ---------- */
+    .timer-card {
+      background: var(--yellow); border: 4px solid var(--ink); border-radius: 30px;
+      box-shadow: 8px 8px 0 var(--ink); padding: 22px 24px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .timer-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+    .timer-readout-wrap { display: flex; align-items: center; gap: 14px; }
+    .timer-digits {
+      font-family: var(--font-display); font-size: 2.4rem; font-weight: 700; font-variant-numeric: tabular-nums;
+      background: var(--surface); color: var(--ink); border: 3px solid var(--ink); border-radius: 16px;
+      padding: 6px 18px; min-width: 136px; text-align: center; box-shadow: 4px 4px 0 var(--ink);
+    }
+    .timer-card p { color: var(--on) !important; }
+    .timer-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+    .timer-track { width: 100%; height: 20px; background: var(--surface); border: 3px solid var(--ink); border-radius: 999px; overflow: hidden; }
+    .timer-fill { height: 100%; width: 100%; background: var(--orange); border-right: 3px solid var(--ink); border-radius: 999px; transition: width 0.4s linear; }
+
+    /* ---------- USO EN EL AULA ---------- */
+    .classroom-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .classroom-item {
+      border-radius: 18px; padding: 18px; border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .classroom-item:nth-child(1) { transform: rotate(-0.8deg); }
+    .classroom-item:nth-child(3) { transform: rotate(0.8deg); }
+    .classroom-item h4 { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .classroom-item p { font-size: 0.93rem; color: var(--ink); }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 2000;
+      background: var(--ink); color: #FFFFFF; font-family: var(--font-display); font-size: 0.95rem;
+      padding: 12px 18px; border-radius: 16px; border: 3px solid var(--yellow); box-shadow: 4px 4px 0 var(--yellow);
+      opacity: 0; transform: translateY(16px); pointer-events: none;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    #confettiCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2500; }
+    .footer-note { text-align: center; font-family: var(--font-display); font-size: 0.9rem; color: var(--ink); line-height: 1.6; }
+
+    /* ---------- RESPONSIVE ---------- */
+    @media (max-width: 820px) {
+      .hero-card, .mission-grid, .blocks-grid, .level-card-body, .roles-grid, .classroom-grid { grid-template-columns: 1fr; }
+      .mascot-zone { order: -1; }
+      .level-row, .level-row.zig-right { flex-direction: column; align-items: stretch; }
+      .level-node-col { flex-direction: row; padding-top: 0; }
+      .level-node { width: 58px; height: 58px; font-size: 1.5rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+
+    /* ---------- IMPRESIÓN / PDF ---------- */
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      body { background: #FFFFFF !important; padding-bottom: 0; }
+      .route-actions, .timer-card, .toast, #confettiCanvas { display: none !important; }
+      .infographic { max-width: 100%; margin: 0; padding: 0; gap: 16px; }
+      .hero-card, .duo-card, .route-container, .level-card, .hud-bar { break-inside: avoid; }
+      .winding-connector { height: 24px; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Canvas para confeti de celebración -->
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- CONTENEDOR PRINCIPAL DE LA INFOGRAFÍA -->
+  <main class="infographic">
+
+    <!-- HUD GAMIFICADO -->
+    <section class="hud-bar" aria-label="Progreso de la misión">
+      <div class="hud-progress-wrap">
+        <div class="hud-progress-label">
+          <span>Progreso de la ruta</span>
+          <strong id="hudPercent" style="color: var(--green-dark);">0% completado</strong>
+        </div>
+        <div class="hud-progress-track">
+          <div class="hud-progress-fill" id="hudProgressFill"></div>
+        </div>
+      </div>
+      <div class="hud-stats">
+        <div class="hud-pill hud-pill-xp">⭐ <span id="hudXp">0 / 200 XP</span></div>
+        <div class="hud-pill hud-pill-streak">🔥 <span id="hudStreak">0 / 4 Pasos</span></div>
+        <div class="hud-pill hud-pill-gems">💎 <span id="hudGems">0</span></div>
+      </div>
+    </section>
+
+    <!-- CABECERA CON MASCOTA BÚHO EN SVG -->
+    <section class="hero-card">
+      <div>
+        <div class="hero-pill-tag" data-editable>MÁSTER EN FORMACIÓN DEL PROFESORADO · UNIR</div>
+        <h1 data-editable>Ruta de Resolución de Conflictos en 4 Pasos</h1>
+        <p class="hero-subtitle" data-editable>Recurso didáctico de andamiaje para el aula de FP · Elaborado por Santiago Benavides</p>
+        <div class="hero-badges">
+          <span class="mini-chip" data-editable>🏫 CFGM Dependencia</span>
+          <span class="mini-chip" data-editable>🎯 RA 3 · Gestión de conflictos</span>
+          <span class="mini-chip" style="background: var(--yellow-soft); color: var(--on);" data-editable>⭐ DUA / TDAH</span>
+          <span class="mini-chip" style="background: var(--blue-soft); color: var(--blue-dark);" data-editable>🎓 Intervención Sociocomunitaria</span>
+        </div>
+      </div>
+
+      <!-- Mascota original en SVG estilo cartoon + bocadillo dinámico -->
+      <div class="mascot-zone">
+        <div class="speech-bubble" id="mascotBubble">
+          ¡Hola equipo! ¡Completa los 4 niveles y gana 200 XP!
+        </div>
+        <button type="button" class="mascot-btn" id="mascotBtn" title="¡Tócame para animar al equipo!" aria-label="Mascota búho animada">
+          <svg width="146" height="146" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Sombra en el suelo -->
+            <ellipse cx="80" cy="146" rx="44" ry="8" fill="#E2D9A8"/>
+            <!-- Patitas -->
+            <rect x="56" y="130" width="16" height="12" rx="6" fill="#FF8A4C" stroke="#1B1B3A" stroke-width="2.5"/>
+            <rect x="88" y="130" width="16" height="12" rx="6" fill="#FF8A4C" stroke="#1B1B3A" stroke-width="2.5"/>
+            <!-- Cuerpo redondeado -->
+            <path d="M30 82 C30 40, 50 24, 80 24 C110 24, 130 40, 130 82 C130 120, 108 136, 80 136 C52 136, 30 120, 30 82 Z" fill="#FFD23F" stroke="#1B1B3A" stroke-width="4"/>
+            <!-- Orejitas / mechones -->
+            <path d="M40 42 L30 22 L56 32 Z" fill="#FFD23F" stroke="#1B1B3A" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M120 42 L130 22 L104 32 Z" fill="#FFD23F" stroke="#1B1B3A" stroke-width="3.5" stroke-linejoin="round"/>
+            <!-- Barriguita clara -->
+            <ellipse cx="80" cy="108" rx="30" ry="20" fill="#FFF3C4"/>
+            <path d="M68 104 Q74 110 80 104 Q86 110 92 104" stroke="#1B1B3A" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <!-- Alitas -->
+            <ellipse cx="26" cy="92" rx="12" ry="22" transform="rotate(14 26 92)" fill="#FF6FAE" stroke="#1B1B3A" stroke-width="3"/>
+            <ellipse cx="134" cy="92" rx="12" ry="22" transform="rotate(-14 134 92)" fill="#FF6FAE" stroke="#1B1B3A" stroke-width="3"/>
+            <!-- Antifaz de ojos -->
+            <circle cx="60" cy="68" r="22" fill="#FFFFFF" stroke="#1B1B3A" stroke-width="3"/>
+            <circle cx="100" cy="68" r="22" fill="#FFFFFF" stroke="#1B1B3A" stroke-width="3"/>
+            <!-- Pupilas brillantes -->
+            <circle cx="63" cy="68" r="10" fill="#2B2B2B"/>
+            <circle cx="97" cy="68" r="10" fill="#2B2B2B"/>
+            <circle cx="66" cy="64" r="3.5" fill="#FFFFFF"/>
+            <circle cx="100" cy="64" r="3.5" fill="#FFFFFF"/>
+            <!-- Mejillas sonrosadas -->
+            <ellipse cx="44" cy="84" rx="7" ry="4" fill="#FF8A4C" opacity="0.5"/>
+            <ellipse cx="116" cy="84" rx="7" ry="4" fill="#FF8A4C" opacity="0.5"/>
+            <!-- Piquito -->
+            <path d="M72 78 L88 78 L80 92 Z" fill="#6C4CF1" stroke="#1B1B3A" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- Estrellita flotante -->
+            <path d="M138 30 L141 37 L149 38 L143 43 L145 51 L138 47 L131 51 L133 43 L127 38 L135 37 Z" fill="#6C4CF1" stroke="#1B1B3A" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- BLOQUE 1 · CONTEXTO Y ACTIVIDAD VINCULADA ("Misión del día") -->
+    <section class="duo-card duo-card-blue">
+      <div class="card-head">
+        <div class="card-icon" style="background: var(--blue); color: #FFFFFF;">🎯</div>
+        <div>
+          <span class="card-kicker" style="color: var(--blue-dark);" data-editable>Bloque 1 · Misión del día</span>
+          <h2 class="card-title" data-editable>Contexto y actividad vinculada</h2>
+        </div>
+      </div>
+
+      <div class="mission-grid">
+        <div class="mission-box">
+          <strong data-editable>🎓 Ciclo</strong>
+          <p data-editable>CFGM Atención a Personas en Situación de Dependencia (1.º curso).</p>
+        </div>
+        <div class="mission-box">
+          <strong data-editable>📘 Módulo</strong>
+          <p data-editable>0211. Destrezas sociales (RA 3: Gestión de conflictos).</p>
+        </div>
+        <div class="mission-box">
+          <strong data-editable>🧩 Actividad</strong>
+          <p data-editable>Estudio de casos cooperativo sobre un conflicto interpersonal en un centro residencial.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOQUES 2, 3 Y 4 · FICHAS DE JUEGO -->
+    <section class="blocks-grid">
+      <!-- BLOQUE 2 · FINALIDAD -->
+      <article class="duo-card duo-card-green">
+        <div class="card-head">
+          <div class="card-icon" style="background: var(--green); color: #FFFFFF;">🧭</div>
+          <div>
+            <span class="card-kicker" style="color: var(--green-dark);" data-editable>Bloque 2</span>
+            <h2 class="card-title" data-editable>Finalidad del recurso</h2>
+          </div>
+        </div>
+
+        <ul class="duo-list">
+          <li>
+            <span class="list-dot" style="background: var(--green-soft); color: var(--green-dark);">1</span>
+            <span data-editable>Guiar y estructurar el análisis del caso paso a paso.</span>
+          </li>
+          <li>
+            <span class="list-dot" style="background: var(--green-soft); color: var(--green-dark);">2</span>
+            <span data-editable>Facilitar la diferenciación entre datos objetivos y opiniones.</span>
+          </li>
+          <li>
+            <span class="list-dot" style="background: var(--green-soft); color: var(--green-dark);">3</span>
+            <span data-editable>Fomentar la autonomía, la organización grupal y la inclusión (especialmente como apoyo visual y de fragmentación de tareas para alumnado con TDAH).</span>
+          </li>
+        </ul>
+
+        <button type="button" class="dua-badge" id="btnDua" aria-expanded="false" aria-controls="duaWindow">⭐ Apoyo visual DUA / TDAH · Ver vídeo</button>
+      </article>
+
+      <div class="blocks-stack">
+        <!-- BLOQUE 3 · DESTINATARIOS -->
+        <article class="duo-card duo-card-purple">
+          <div class="card-head">
+            <div class="card-icon" style="background: var(--purple); color: #FFFFFF;">👥</div>
+            <div>
+              <span class="card-kicker" style="color: var(--purple-dark);" data-editable>Bloque 3</span>
+              <h2 class="card-title" data-editable>Destinatarios</h2>
+            </div>
+          </div>
+
+          <div class="mini-badges-row">
+            <span class="stat-badge" data-editable>👩‍🎓 22 estudiantes</span>
+            <span class="stat-badge" data-editable>🎂 17–42 años</span>
+            <span class="stat-badge" data-editable>🤝 5 equipos</span>
+          </div>
+
+          <p style="font-size: 0.94rem;" data-editable>
+            22 estudiantes de 1.º de CFGM (17 a 42 años), organizados en 5 equipos cooperativos heterogéneos, incluyendo un alumno con TDAH.
+          </p>
+        </article>
+
+        <!-- BLOQUE 4 · MOMENTO DE APLICACIÓN -->
+        <article class="duo-card duo-card-orange">
+          <div class="card-head">
+            <div class="card-icon" style="background: var(--orange); color: #FFFFFF;">📅</div>
+            <div>
+              <span class="card-kicker" style="color: var(--orange-dark);" data-editable>Bloque 4</span>
+              <h2 class="card-title" data-editable>Momento de aplicación</h2>
+            </div>
+          </div>
+
+          <ul class="duo-list">
+            <li>
+              <span class="list-dot" style="background: var(--orange-soft); color: var(--orange-dark);">★</span>
+              <span data-editable><strong>Unidad de Trabajo:</strong> Sesión 4 (desarrollo y aplicación práctica).</span>
+            </li>
+            <li>
+              <span class="list-dot" style="background: var(--orange-soft); color: var(--orange-dark);">→</span>
+              <span data-editable><strong>Actividad:</strong> en pequeños grupos, tras la lectura individual y antes de la puesta en común.</span>
+            </li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- LA RUTA · CAMINO DE NIVELES GAMIFICADO -->
+    <section class="route-container" aria-label="La ruta en 4 pasos">
+      <div class="route-header">
+        <div>
+          <span class="card-kicker" style="color: var(--green-dark);" data-editable>Camino de niveles · +50 XP por paso</span>
+          <h2 data-editable>La ruta · completar en equipo</h2>
+        </div>
+        <div class="route-actions">
+          <button type="button" id="btnExample" class="duo-btn duo-btn-yellow">✨ Ver ejemplo resuelto</button>
+          <button type="button" id="btnClear" class="duo-btn">🧹 Limpiar campos</button>
+        </div>
+      </div>
+
+      <div class="path-wrapper">
+
+        <!-- NIVEL 1 (Azul cielo) -->
+        <div class="level-row">
+          <div class="level-node-col">
+            <div class="level-node" id="node-1" style="background: var(--blue); color: #FFFFFF;">
+              <span class="node-num">1</span>
+              <span class="node-check">✓</span>
+            </div>
+            <span class="level-node-tag">Nivel 1</span>
+          </div>
+
+          <article class="level-card" style="--step-color: var(--blue); --step-dark: var(--blue-dark); --step-ink: #FFFFFF;">
+            <div class="level-card-head">
+              <div>
+                <h3 data-editable>Leer y situar el caso</h3>
+                <p data-editable>¿Qué ha pasado, dónde y entre quién?</p>
+              </div>
+              <span class="level-xp-pill">+50 XP</span>
+            </div>
+            <div class="level-card-body">
+              <div class="field-group">
+                <label for="f-1a" data-editable>Personas implicadas</label>
+                <textarea id="f-1a" class="duo-textarea" data-step="1" placeholder="¿Quiénes participan en el conflicto?"></textarea>
+              </div>
+              <div class="field-group">
+                <label for="f-1b" data-editable>Lugar y momento</label>
+                <textarea id="f-1b" class="duo-textarea" data-step="1" placeholder="¿Dónde y cuándo ocurre?"></textarea>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Conector serpenteante 1 -> 2 -->
+        <div class="winding-connector" aria-hidden="true">
+          <svg width="260" height="52" viewBox="0 0 260 52" fill="none">
+            <path d="M36 4 C 36 30, 224 22, 224 46" stroke="#6C4CF1" stroke-width="6" stroke-dasharray="10 10" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- NIVEL 2 (Verde pluma) -->
+        <div class="level-row zig-right">
+          <div class="level-node-col">
+            <div class="level-node" id="node-2" style="background: var(--green);">
+              <span class="node-num">2</span>
+              <span class="node-check">✓</span>
+            </div>
+            <span class="level-node-tag">Nivel 2</span>
+          </div>
+
+          <article class="level-card" style="--step-color: var(--green); --step-dark: var(--green-dark);">
+            <div class="level-card-head">
+              <div>
+                <h3 data-editable>Separar hechos de opiniones</h3>
+                <p data-editable>¿Qué se puede observar y qué se interpreta?</p>
+              </div>
+              <span class="level-xp-pill">+50 XP</span>
+            </div>
+            <div class="level-card-body">
+              <div class="field-group">
+                <label for="f-2a" data-editable>Hechos objetivos</label>
+                <textarea id="f-2a" class="duo-textarea" data-step="2" placeholder="Solo datos observables sin juzgar..."></textarea>
+              </div>
+              <div class="field-group">
+                <label for="f-2b" data-editable>Opiniones o juicios</label>
+                <textarea id="f-2b" class="duo-textarea" data-step="2" placeholder="Interpretaciones, suposiciones o quejas..."></textarea>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Conector serpenteante 2 -> 3 -->
+        <div class="winding-connector" aria-hidden="true">
+          <svg width="260" height="52" viewBox="0 0 260 52" fill="none">
+            <path d="M224 4 C 224 30, 36 22, 36 46" stroke="#2FD0BD" stroke-width="6" stroke-dasharray="10 10" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- NIVEL 3 (Naranja zorro) -->
+        <div class="level-row">
+          <div class="level-node-col">
+            <div class="level-node" id="node-3" style="background: var(--orange);">
+              <span class="node-num">3</span>
+              <span class="node-check">✓</span>
+            </div>
+            <span class="level-node-tag">Nivel 3</span>
+          </div>
+
+          <article class="level-card" style="--step-color: var(--orange); --step-dark: var(--orange-dark);">
+            <div class="level-card-head">
+              <div>
+                <h3 data-editable>Analizar el conflicto</h3>
+                <p data-editable>¿Por qué ocurre y qué necesita cada parte?</p>
+              </div>
+              <span class="level-xp-pill">+50 XP</span>
+            </div>
+            <div class="level-card-body">
+              <div class="field-group">
+                <label for="f-3a" data-editable>Causas</label>
+                <textarea id="f-3a" class="duo-textarea" data-step="3" placeholder="¿Qué ha provocado esta situación?"></textarea>
+              </div>
+              <div class="field-group">
+                <label for="f-3b" data-editable>Necesidades de cada parte</label>
+                <textarea id="f-3b" class="duo-textarea" data-step="3" placeholder="¿Qué necesita cada persona?"></textarea>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Conector serpenteante 3 -> 4 -->
+        <div class="winding-connector" aria-hidden="true">
+          <svg width="260" height="52" viewBox="0 0 260 52" fill="none">
+            <path d="M36 4 C 36 30, 224 22, 224 46" stroke="#FF8A4C" stroke-width="6" stroke-dasharray="10 10" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- NIVEL 4 (Morado brillante) -->
+        <div class="level-row zig-right">
+          <div class="level-node-col">
+            <div class="level-node" id="node-4" style="background: var(--purple);">
+              <span class="node-num">4</span>
+              <span class="node-check">✓</span>
+            </div>
+            <span class="level-node-tag">Nivel 4</span>
+          </div>
+
+          <article class="level-card" style="--step-color: var(--purple); --step-dark: var(--purple-dark);">
+            <div class="level-card-head">
+              <div>
+                <h3 data-editable>Proponer y acordar</h3>
+                <p data-editable>¿Qué solución es posible y quién hace qué?</p>
+              </div>
+              <span class="level-xp-pill">+50 XP</span>
+            </div>
+            <div class="level-card-body">
+              <div class="field-group">
+                <label for="f-4a" data-editable>Solución propuesta</label>
+                <textarea id="f-4a" class="duo-textarea" data-step="4" placeholder="Escribe un acuerdo realista y justo..."></textarea>
+              </div>
+              <div class="field-group">
+                <label for="f-4b" data-editable>Responsables y seguimiento</label>
+                <textarea id="f-4b" class="duo-textarea" data-step="4" placeholder="¿Quién hace qué y cuándo se revisa?"></textarea>
+              </div>
+            </div>
+          </article>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- EXTRA 1 · ¡ELIGE TU PODER DE EQUIPO! (Roles Cooperativos) -->
+    <section class="duo-card">
+      <div class="card-head">
+        <div class="card-icon" style="background: var(--yellow); color: var(--on);">⚡</div>
+        <div>
+          <span class="card-kicker" style="color: var(--orange-dark);" data-editable>Roles cooperativos · Haz clic para seleccionar</span>
+          <h2 class="card-title" data-editable>¡Elige tu poder de equipo!</h2>
+        </div>
+      </div>
+
+      <div class="roles-grid">
+        <div class="role-card" role="button" tabindex="0">
+          <div class="role-avatar" style="background: var(--blue-soft);">🧭</div>
+          <h4 data-editable>Coordinador/a</h4>
+          <p data-editable>Reparte turnos de palabra y cuida que todo el equipo participe.</p>
+        </div>
+        <div class="role-card" role="button" tabindex="0">
+          <div class="role-avatar" style="background: var(--green-soft);">✍️</div>
+          <h4 data-editable>Secretario/a</h4>
+          <p data-editable>Anota las ideas acordadas en la guía con letra clara y ordenada.</p>
+        </div>
+        <div class="role-card" role="button" tabindex="0">
+          <div class="role-avatar" style="background: var(--orange-soft);">⏱️</div>
+          <h4 data-editable>Controlador/a del tiempo</h4>
+          <p data-editable>Vigila el cronómetro de misión y avisa para avanzar de nivel.</p>
+        </div>
+        <div class="role-card" role="button" tabindex="0">
+          <div class="role-avatar" style="background: var(--purple-soft);">📢</div>
+          <h4 data-editable>Portavoz</h4>
+          <p data-editable>Presenta la solución del equipo ante la clase usando la ruta.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXTRA 2 · CRONÓMETRO DE MISIÓN -->
+    <section class="timer-card" aria-label="Cronómetro de misión">
+      <div class="timer-top">
+        <div class="timer-readout-wrap">
+          <div class="timer-digits" id="timerDisplay">03:00</div>
+          <div>
+            <h3 style="font-family: var(--font-display); font-size: 1.2rem;">⏱️ Cronómetro de Misión</h3>
+            <p id="timerMsg" style="font-size: 0.88rem; color: var(--ink-muted);">Elige un tiempo y pulsa Iniciar</p>
+          </div>
+        </div>
+        <div class="timer-buttons">
+          <button type="button" class="duo-btn" data-mins="3">3 min</button>
+          <button type="button" class="duo-btn" data-mins="5">5 min</button>
+          <button type="button" class="duo-btn" data-mins="10">10 min</button>
+          <button type="button" id="btnTimerToggle" class="duo-btn duo-btn-green">▶ Iniciar</button>
+          <button type="button" id="btnTimerReset" class="duo-btn">↺ Reiniciar</button>
+        </div>
+      </div>
+      <div class="timer-track">
+        <div class="timer-fill" id="timerFill"></div>
+      </div>
+    </section>
+
+    <!-- BLOQUE 5 · USO EN EL AULA -->
+    <section class="duo-card duo-card-orange">
+      <div class="card-head">
+        <div class="card-icon" style="background: var(--orange); color: #FFFFFF;">🏫</div>
+        <div>
+          <span class="card-kicker" style="color: var(--orange-dark);" data-editable>Bloque 5</span>
+          <h2 class="card-title" data-editable>Uso en el aula</h2>
+        </div>
+      </div>
+
+      <div class="classroom-grid">
+        <div class="classroom-item" style="background: var(--blue-soft); ">
+          <h4 style="color: var(--blue-dark);" data-editable>🖍️ Materiales</h4>
+          <p data-editable>Cada equipo recibe una guía plastificada y rotuladores borrables; también se proyecta en la pizarra digital.</p>
+        </div>
+        <div class="classroom-item" style="background: var(--green-soft); ">
+          <h4 style="color: var(--green-dark);" data-editable>🚀 Desarrollo</h4>
+          <p data-editable>El docente explica los 4 pasos (3 min) y los equipos completan cada bloque respetando sus roles cooperativos y los tiempos del cronómetro.</p>
+        </div>
+        <div class="classroom-item" style="background: var(--purple-soft); ">
+          <h4 style="color: var(--purple-dark);" data-editable>🎤 Cierre</h4>
+          <p data-editable>El portavoz usa la guía completada como guion visual para exponer su solución ante la clase.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note" data-editable>
+      🦉 Recurso didáctico gamificado y editable · Autor: <strong>Santiago Benavides</strong><br>
+      Máster Universitario en Formación del Profesorado (Especialidad Intervención Sociocomunitaria) · UNIR · CFGM Atención a Personas en Situación de Dependencia (Módulo 0211)
+    </footer>
+  </main>
+
+  <!-- Ventana flotante con el vídeo de apoyo visual DUA / TDAH -->
+  <aside class="dua-window" id="duaWindow" role="dialog" aria-label="Vídeo de apoyo visual DUA / TDAH">
+    <div class="dua-window-head">
+      <span>⭐ Apoyo visual DUA / TDAH</span>
+      <button type="button" id="btnDuaClose" aria-label="Cerrar vídeo">✕</button>
+    </div>
+    <iframe id="duaFrame" title="Vídeo de apoyo visual DUA / TDAH" allow="fullscreen; encrypted-media" allowfullscreen loading="lazy"></iframe>
+    <div class="dua-window-foot">¿No carga? <a href="https://www.tiktok.com/@rehabilito.cl/video/7707328975562984705" target="_blank" rel="noopener">Abrir en TikTok</a></div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      /* ======================================================================
+         1. SISTEMA DE SONIDOS (Web Audio API)
+         ====================================================================== */
+      let soundEnabled = true;
+      
+      function playTone(notes, stepDelay = 0.11, wave = 'triangle') {
+        if (!soundEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = wave;
+            osc.frequency.value = freq;
+            const start = ctx.currentTime + i * stepDelay;
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.exponentialRampToValueAtTime(0.16, start + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.32);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.35);
+          });
+        } catch (e) {}
+      }
+
+      const playChime = () => playTone([523.25, 659.25, 783.99], 0.09);
+      const playPop = () => playTone([440, 587.33], 0.06, 'sine');
+      const playFanfare = () => playTone([523.25, 659.25, 783.99, 1046.5], 0.11);
+
+            /* ======================================================================
+         2. TOAST DE NOTIFICACIONES
+         ====================================================================== */
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+
+      /* ======================================================================
+         3. CONFETI ANIMADO AL COMPLETAR LOS 4 PASOS
+         ====================================================================== */
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx2d = canvas.getContext('2d');
+      let confettiPieces = [];
+      let confettiAnimId = null;
+
+      function launchConfetti() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#6C4CF1', '#2FD0BD', '#FFD23F', '#FF8A4C', '#FF6FAE', '#1B1B3A'];
+        confettiPieces = Array.from({ length: 110 }, () => ({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 140,
+          w: 8 + Math.random() * 7,
+          h: 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 4.5,
+          vy: 2.5 + Math.random() * 4.5,
+          rot: Math.random() * 360,
+          vrot: (Math.random() - 0.5) * 10
+        }));
+
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        let frames = 0;
+        function tick() {
+          ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+          confettiPieces.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vrot;
+            ctx2d.save();
+            ctx2d.translate(p.x, p.y);
+            ctx2d.rotate((p.rot * Math.PI) / 180);
+            ctx2d.fillStyle = p.color;
+            ctx2d.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx2d.restore();
+          });
+          frames++;
+          if (frames < 150) {
+            confettiAnimId = requestAnimationFrame(tick);
+          } else {
+            ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+          }
+        }
+        tick();
+      }
+
+      /* ======================================================================
+         4. PROGRESO GAMIFICADO, XP, MASCOTA Y AUTOAJUSTE DE TEXTAREAS
+         ====================================================================== */
+      const textareas = Array.from(document.querySelectorAll('.duo-textarea'));
+      const hudProgressFill = document.getElementById('hudProgressFill');
+      const hudPercent = document.getElementById('hudPercent');
+      const hudXp = document.getElementById('hudXp');
+      const hudStreak = document.getElementById('hudStreak');
+      const hudGems = document.getElementById('hudGems');
+      const mascotBubble = document.getElementById('mascotBubble');
+      const mascotBtn = document.getElementById('mascotBtn');
+
+      let prevCompletedSteps = 0;
+      let celebrated = false;
+
+      const mascotMessages = [
+        '¡Hola equipo! ¡Completa los 4 niveles y gana 200 XP!',
+        '¡Genial! Ya superaste el Nivel 1. ¡Sigue así!',
+        '¡Mitad del camino! Diferenciar hechos y opiniones es clave.',
+        '¡Casi lo tienes! Solo falta el gran acuerdo final.',
+        '🎉 ¡Misión cumplida! ¡200 XP conseguidos, equipazo!'
+      ];
+
+      function autoResize(ta) {
+        ta.style.height = 'auto';
+        ta.style.height = Math.max(82, ta.scrollHeight) + 'px';
+      }
+
+      function updateGameState(silent = false) {
+        let filledFields = 0;
+        textareas.forEach(ta => {
+          if (ta.value.trim().length > 0) filledFields++;
+        });
+
+        let completedSteps = 0;
+        for (let s = 1; s <= 4; s++) {
+          const stepFields = textareas.filter(t => t.dataset.step === String(s));
+          const isDone = stepFields.every(t => t.value.trim().length > 0);
+          const node = document.getElementById('node-' + s);
+          if (node) node.classList.toggle('done', isDone);
+          if (isDone) completedSteps++;
+        }
+
+        const pct = Math.round((filledFields / textareas.length) * 100);
+        const xp = filledFields * 25;
+        const gems = completedSteps * 10;
+
+        hudProgressFill.style.width = pct + '%';
+        hudPercent.textContent = pct + '% completado';
+        hudXp.textContent = xp + ' / 200 XP';
+        hudStreak.textContent = completedSteps + ' / 4 Pasos';
+        hudGems.textContent = String(gems);
+        mascotBubble.textContent = mascotMessages[completedSteps] || mascotMessages[0];
+
+        if (!silent && completedSteps > prevCompletedSteps) {
+          if (completedSteps === 4 && !celebrated) {
+            celebrated = true;
+            playFanfare();
+            launchConfetti();
+            showToast('🎉 ¡Nivel máximo! ¡Completaste los 4 pasos (+200 XP)!');
+          } else {
+            playChime();
+          }
+        }
+        if (completedSteps < 4) celebrated = false;
+        prevCompletedSteps = completedSteps;
+      }
+
+      textareas.forEach(ta => {
+        autoResize(ta);
+        ta.addEventListener('input', () => {
+          autoResize(ta);
+          updateGameState(false);
+        });
+      });
+      updateGameState(true);
+
+      // Clic en la mascota: salta de alegría y anima
+      const cheerPhrases = [
+        '¡Tú puedes, equipo! ¡Paso a paso se resuelve todo!',
+        '🦉 ¡Hoo-hoo! Recuerda separar hechos de opiniones.',
+        '¡Trabajando juntos llegáis mucho más lejos!',
+        '⭐ ¡Cada acuerdo respetuoso suma puntos de empatía!'
+      ];
+      let cheerIdx = 0;
+      mascotBtn.addEventListener('click', () => {
+        mascotBtn.classList.remove('jump');
+        void mascotBtn.offsetWidth;
+        mascotBtn.classList.add('jump');
+        mascotBubble.textContent = cheerPhrases[cheerIdx % cheerPhrases.length];
+        cheerIdx++;
+        playPop();
+      });
+
+      /* ======================================================================
+         5. VER EJEMPLO RESUELTO Y LIMPIAR CAMPOS
+         ====================================================================== */
+      const exampleCase = {
+        'f-1a': 'Marta (técnica de turno de mañana), David (técnico de turno de tarde) y Carmen (usuaria de 82 años con movilidad reducida).',
+        'f-1b': 'En el control de enfermería de la planta 2 del centro residencial, a las 15:05 h durante el relevo de turno.',
+        'f-2a': 'La ducha de Carmen no figuraba registrada en la hoja de incidencias y ambos técnicos elevaron el tono de voz.',
+        'f-2b': '«El turno de mañana siempre deja trabajo sin hacer» / «En la tarde no entendéis que hoy hubo una urgencia».',
+        'f-3a': 'Falta de aviso previo en el relevo, sobrecarga puntual en la mañana y cansancio acumulado.',
+        'f-3b': 'Marta necesita comprensión ante imprevistos; David necesita previsión para organizar la tarde; Carmen necesita su aseo con calma.',
+        'f-4a': 'Añadir una nota rápida de aviso en el parte de relevo cuando quede una tarea pendiente y pactar prioridades en 2 minutos.',
+        'f-4b': 'Marta y David aplican el parte compartido desde hoy; la coordinadora de planta revisa su funcionamiento el viernes.'
+      };
+
+      document.getElementById('btnExample').addEventListener('click', () => {
+        Object.keys(exampleCase).forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.value = exampleCase[id];
+            autoResize(el);
+          }
+        });
+        updateGameState(false);
+        showToast('✨ Ejemplo de caso resuelto cargado');
+      });
+
+      document.getElementById('btnClear').addEventListener('click', () => {
+        textareas.forEach(ta => {
+          ta.value = '';
+          autoResize(ta);
+        });
+        updateGameState(true);
+        playPop();
+        showToast('🧹 Campos limpiados');
+      });
+
+      /* ======================================================================
+         6. ROLES COOPERATIVOS SELECCIONABLES
+         ====================================================================== */
+      const roleCards = document.querySelectorAll('.role-card');
+      roleCards.forEach(card => {
+        const toggleRole = () => {
+          card.classList.toggle('selected');
+          playPop();
+        };
+        card.addEventListener('click', toggleRole);
+        card.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleRole();
+          }
+        });
+      });
+
+      /* ======================================================================
+         7. CRONÓMETRO DE MISIÓN
+         ====================================================================== */
+      let totalSec = 180;
+      let leftSec = 180;
+      let timerId = null;
+      let running = false;
+
+      const timerDisplay = document.getElementById('timerDisplay');
+      const timerMsg = document.getElementById('timerMsg');
+      const timerFill = document.getElementById('timerFill');
+      const btnTimerToggle = document.getElementById('btnTimerToggle');
+      const btnTimerReset = document.getElementById('btnTimerReset');
+
+      function renderTimer() {
+        const m = Math.floor(leftSec / 60);
+        const s = leftSec % 60;
+        timerDisplay.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        timerFill.style.width = (totalSec > 0 ? (leftSec / totalSec) * 100 : 0) + '%';
+      }
+
+      function pauseTimer() {
+        clearInterval(timerId);
+        timerId = null;
+        running = false;
+        btnTimerToggle.textContent = '▶ Iniciar';
+      }
+
+      document.querySelectorAll('[data-mins]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          pauseTimer();
+          totalSec = parseInt(btn.dataset.mins, 10) * 60;
+          leftSec = totalSec;
+          timerMsg.textContent = 'Misión lista: ' + btn.textContent;
+          renderTimer();
+          playPop();
+        });
+      });
+
+      btnTimerToggle.addEventListener('click', () => {
+        if (running) {
+          pauseTimer();
+          timerMsg.textContent = 'En pausa';
+          return;
+        }
+        if (leftSec <= 0) leftSec = totalSec;
+        running = true;
+        btnTimerToggle.textContent = '⏸ Pausar';
+        timerMsg.textContent = '¡Tiempo en marcha!';
+        timerId = setInterval(() => {
+          leftSec--;
+          renderTimer();
+          if (leftSec <= 0) {
+            pauseTimer();
+            timerMsg.textContent = '¡Tiempo terminado! Cambiad de bloque.';
+            playFanfare();
+            showToast('⏱️ ¡Tiempo de misión finalizado!');
+          }
+        }, 1000);
+      });
+
+      btnTimerReset.addEventListener('click', () => {
+        pauseTimer();
+        leftSec = totalSec;
+        timerMsg.textContent = 'Reiniciado · Listo para empezar';
+        renderTimer();
+        playPop();
+      });
+
+      renderTimer();
+
+      /* ======================================================================
+         VÍDEO DE APOYO VISUAL DUA / TDAH (ventana flotante)
+         ====================================================================== */
+      const duaBtn = document.getElementById('btnDua');
+      const duaWin = document.getElementById('duaWindow');
+      const duaFrame = document.getElementById('duaFrame');
+      const DUA_SRC = 'https://www.tiktok.com/embed/v2/7707328975562984705';
+
+      function setDua(open) {
+        duaWin.classList.toggle('open', open);
+        duaBtn.setAttribute('aria-expanded', String(open));
+        duaFrame.src = open ? DUA_SRC : 'about:blank';
+        if (open) playPop();
+      }
+      duaBtn.addEventListener('click', () => setDua(!duaWin.classList.contains('open')));
+      document.getElementById('btnDuaClose').addEventListener('click', () => { setDua(false); duaBtn.focus(); });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && duaWin.classList.contains('open')) { setDua(false); duaBtn.focus(); }
+      });
+    })();
+  </script>
+</body>
+</html>
